@@ -1,0 +1,33 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  STORAGE_ACCOUNT_NAME: 'staticwebsotragejp'
+
+steps:
+- task: AzureCLI@2
+  inputs:
+    azureSubscription: 'azure-staticweb-connection'
+    scriptType: 'bash'
+    scriptLocation: 'inlineScript'
+    inlineScript: |
+      echo "Deploying index.html and 404.html to Azure Static Website..."
+
+      az storage blob upload \
+        --account-name $STORAGE_ACCOUNT_NAME \
+        --container-name '$web' \
+        --file index.html \
+        --name index.html \
+        --overwrite
+
+      az storage blob upload \
+        --account-name $STORAGE_ACCOUNT_NAME \
+        --container-name '$web' \
+        --file 404.html \
+        --name 404.html \
+        --overwrite
+
+  displayName: 'Upload Static Website Files'
